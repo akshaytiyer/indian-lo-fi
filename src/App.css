@@ -133,52 +133,6 @@
   color: rgba(243, 235, 224, 0.7);
 }
 
-.external-links {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  top: auto;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.pill {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--fog);
-  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.5));
-  transition: opacity 0.2s ease, transform 0.15s ease;
-}
-
-.pill:hover {
-  opacity: 0.8;
-}
-
-.pill:active {
-  transform: scale(0.95);
-}
-
-.pill-label {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .pill {
-    padding: 0.5rem 0.9rem 0.5rem 0.75rem;
-  }
-
-  .pill-label {
-    display: inline;
-  }
-}
-
 .player-dock {
   width: 100%;
   display: flex;
