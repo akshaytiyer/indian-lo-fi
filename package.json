@@ -12,6 +12,7 @@
     "fetch:playlist": "node scripts/fetch-playlist.mjs"
   },
   "dependencies": {
+    "@upstash/redis": "^1.38.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
