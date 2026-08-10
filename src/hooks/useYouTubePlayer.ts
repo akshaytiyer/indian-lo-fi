@@ -29,14 +29,13 @@ function loadYouTubeApi(): Promise<typeof YT> {
 
 type Options = {
   initialVideoId: string;
-  /** Skip intros / ads bumpers — mirrors saloon.wtf start offset */
   initialStart?: number;
   onEnded?: () => void;
 };
 
 export function useYouTubePlayer({
   initialVideoId,
-  initialStart = 5,
+  initialStart = 0,
   onEnded,
 }: Options) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +61,7 @@ export function useYouTubePlayer({
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
-          ...(initialStart ? { start: initialStart } : {}),
+          ...(initialStart > 0 ? { start: Math.floor(initialStart) } : {}),
         },
         events: {
           onReady: () => setReady(true),
@@ -87,19 +86,19 @@ export function useYouTubePlayer({
       setReady(false);
       setPlaying(false);
     };
-    // Mount once — subsequent tracks use loadAndPlay
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const getProgress = useCallback(() => {
+  const getAbsoluteTime = useCallback(() => {
     const player = playerRef.current;
-    if (!player || typeof player.getCurrentTime !== "function") {
-      return { current: 0, duration: 0 };
-    }
-    return {
-      current: player.getCurrentTime() || 0,
-      duration: player.getDuration() || 0,
-    };
+    if (!player || typeof player.getCurrentTime !== "function") return 0;
+    return player.getCurrentTime() || 0;
+  }, []);
+
+  const getVideoDuration = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || typeof player.getDuration !== "function") return 0;
+    return player.getDuration() || 0;
   }, []);
 
   const play = useCallback(() => {
@@ -116,16 +115,22 @@ export function useYouTubePlayer({
     else play();
   }, [playing, play, pause]);
 
-  const loadAndPlay = useCallback((videoId: string) => {
+  const loadAndPlay = useCallback((videoId: string, startSeconds = 0) => {
     startedRef.current = true;
-    playerRef.current?.loadVideoById(videoId);
-  }, []);
-
-  const seekToFraction = useCallback((fraction: number) => {
     const player = playerRef.current;
     if (!player) return;
-    const duration = player.getDuration();
-    if (duration) player.seekTo(duration * fraction, true);
+    player.loadVideoById({
+      videoId,
+      startSeconds: Math.max(0, Math.floor(startSeconds)),
+    });
+  }, []);
+
+  const seekTo = useCallback((seconds: number, andPlay = true) => {
+    startedRef.current = true;
+    const player = playerRef.current;
+    if (!player) return;
+    player.seekTo(Math.max(0, seconds), true);
+    if (andPlay) player.playVideo();
   }, []);
 
   return {
@@ -137,7 +142,8 @@ export function useYouTubePlayer({
     pause,
     toggle,
     loadAndPlay,
-    seekToFraction,
-    getProgress,
+    seekTo,
+    getAbsoluteTime,
+    getVideoDuration,
   };
 }

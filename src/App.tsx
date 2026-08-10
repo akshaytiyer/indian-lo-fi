@@ -14,49 +14,54 @@ const LINKS = {
 
 export default function App() {
   return (
-    <main className="stage">
+    <>
       <div className="hero-bg" aria-hidden="true">
         <div className="hero-wash" />
         <div className="hero-grain" />
       </div>
 
-      <OnlineBadge />
+      <main className="stage">
+        <h1 className="sr-only">Baithak</h1>
 
-      <div className="external-links">
-        <a
-          href={LINKS.spotify}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pill"
-          aria-label="Open on Spotify"
-        >
-          <SpotifyIcon />
-          <span className="pill-label">Spotify</span>
+        <a href="/" className="nav-logo" aria-label="Baithak home">
+          <img
+            src="/logo.png"
+            alt="Baithak — Indian Lofi. Real Moments."
+            width={993}
+            height={330}
+          />
         </a>
-        <a
-          href={LINKS.ytMusic}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pill"
-          aria-label="Open on YouTube Music"
-        >
-          <YtMusicIcon />
-          <span className="pill-label">YT Music</span>
-        </a>
-      </div>
 
-      <header className="brand">
-        <h1 className="brand-mark">
-          <span className="brand-word">Indian</span>
-          <span className="brand-word accent">Lo Fi</span>
-        </h1>
-        <p className="brand-tag">Rain on the window. Songs from another decade.</p>
-      </header>
+        <OnlineBadge />
 
-      <div className="player-dock">
-        <Player tracks={tracks} />
-      </div>
-    </main>
+        <div className="external-links">
+          <a
+            href={LINKS.spotify}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill"
+            aria-label="Open on Spotify"
+          >
+            <SpotifyIcon />
+            <span className="pill-label">Spotify</span>
+          </a>
+          <a
+            href={LINKS.ytMusic}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill"
+            aria-label="Open on YouTube Music"
+          >
+            <YtMusicIcon />
+            <span className="pill-label">YT Music</span>
+          </a>
+        </div>
+
+        <div className="player-dock">
+          <Player tracks={tracks} />
+        </div>
+      </main>
+    </>
   );
 }
 

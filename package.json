@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "enrich:covers": "node scripts/enrich-covers.mjs",
+    "fetch:playlist": "node scripts/fetch-playlist.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
