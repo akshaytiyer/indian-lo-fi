@@ -33,6 +33,28 @@ type Options = {
   onEnded?: () => void;
 };
 
+/** Block PiP — we only want audio from the hidden embed. */
+const IFRAME_ALLOW =
+  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share";
+
+function disablePictureInPicture(player: YT.Player) {
+  const iframe = player.getIframe?.();
+  if (!iframe) return;
+  iframe.setAttribute("allow", IFRAME_ALLOW);
+  iframe.removeAttribute("allowfullscreen");
+  iframe.setAttribute("playsinline", "1");
+}
+
+function exitPictureInPicture() {
+  const doc = document as Document & {
+    pictureInPictureElement?: Element | null;
+    exitPictureInPicture?: () => Promise<void>;
+  };
+  if (doc.pictureInPictureElement && doc.exitPictureInPicture) {
+    void doc.exitPictureInPicture().catch(() => {});
+  }
+}
+
 export function useYouTubePlayer({
   initialVideoId,
   initialStart = 0,
@@ -48,6 +70,18 @@ export function useYouTubePlayer({
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
+    const onEnterPip = () => exitPictureInPicture();
+    document.addEventListener("enterpictureinpicture", onEnterPip, true);
+    document.addEventListener("visibilitychange", exitPictureInPicture);
+    window.addEventListener("pagehide", exitPictureInPicture);
+    return () => {
+      document.removeEventListener("enterpictureinpicture", onEnterPip, true);
+      document.removeEventListener("visibilitychange", exitPictureInPicture);
+      window.removeEventListener("pagehide", exitPictureInPicture);
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
 
     loadYouTubeApi().then((YT) => {
@@ -55,20 +89,29 @@ export function useYouTubePlayer({
 
       playerRef.current = new YT.Player(containerRef.current, {
         videoId: initialVideoId,
+        width: 1,
+        height: 1,
         playerVars: {
           controls: 0,
           disablekb: 1,
+          fs: 0,
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
           ...(initialStart > 0 ? { start: Math.floor(initialStart) } : {}),
         },
         events: {
-          onReady: () => setReady(true),
+          onReady: (event) => {
+            disablePictureInPicture(event.target);
+            setReady(true);
+          },
           onStateChange: (event) => {
+            disablePictureInPicture(event.target);
             const state = window.YT!.PlayerState;
-            if (event.data === state.PLAYING) setPlaying(true);
-            else if (event.data === state.PAUSED) setPlaying(false);
+            if (event.data === state.PLAYING) {
+              setPlaying(true);
+              exitPictureInPicture();
+            } else if (event.data === state.PAUSED) setPlaying(false);
             else if (event.data === state.ENDED) onEndedRef.current?.();
           },
         },

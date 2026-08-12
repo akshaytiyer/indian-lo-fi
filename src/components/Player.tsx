@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useYouTubePlayer } from "../hooks/useYouTubePlayer";
 import type { Track } from "../types";
+import { QueuePanel } from "./QueuePanel";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
@@ -84,6 +85,10 @@ export function Player({ tracks }: Props) {
       const currentOrder = orderRef.current;
       const pos = currentOrder.indexOf(indexRef.current);
       const nextIndex = currentOrder[(pos + 1) % currentOrder.length];
+      if (nextIndex === indexRef.current && !repeatRef.current) {
+        player.pause();
+        return;
+      }
       playChapter(nextIndex, player);
     },
   });
@@ -143,6 +148,11 @@ export function Player({ tracks }: Props) {
         const currentOrder = orderRef.current;
         const pos = currentOrder.indexOf(indexRef.current);
         const nextIndex = currentOrder[(pos + 1) % currentOrder.length];
+        if (nextIndex === indexRef.current && !repeatRef.current) {
+          player.pause();
+          advancingRef.current = false;
+          return;
+        }
         playChapter(nextIndex, player);
         window.setTimeout(() => {
           advancingRef.current = false;
@@ -163,6 +173,27 @@ export function Player({ tracks }: Props) {
     const { start, end } = chapterBounds(track, videoDuration);
     const target = start + (end - start) * value;
     player.seekTo(target, true);
+  };
+
+  const queueItems = useMemo(() => {
+    const pos = order.indexOf(index);
+    const startPos = pos >= 0 ? pos + 1 : 0;
+    return order.slice(startPos).map((trackIndex) => ({
+      track: tracks[trackIndex],
+      trackIndex,
+    }));
+  }, [order, index, tracks]);
+
+  const clearQueue = () => {
+    const nextOrder = [indexRef.current];
+    orderRef.current = nextOrder;
+    setOrder(nextOrder);
+    setShuffle(false);
+  };
+
+  const selectFromQueue = (trackIndex: number) => {
+    advancingRef.current = false;
+    playChapter(trackIndex, player);
   };
 
   return (
@@ -288,6 +319,13 @@ export function Player({ tracks }: Props) {
           </div>
         </div>
       </div>
+
+      <QueuePanel
+        items={queueItems}
+        playing={player.playing}
+        onSelect={selectFromQueue}
+        onClear={clearQueue}
+      />
     </div>
   );
 }
